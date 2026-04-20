@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Unlocked — A field guide to artificial intelligence</title>
+<meta name="description" content="AI Unlocked explains artificial intelligence for everyone — beginners and developers. Interactive demos, learning paths, ethics, and a live AI you can try." />
+<meta property="og:title" content="AI Unlocked — A field guide to artificial intelligence" />
+<meta property="og:description" content="Explore AI with editorial clarity. Live demos, learning paths, and the ideas behind modern models." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --radius:.75rem;
+    --obsidian:oklch(.13 .015 270);
+    --obsidian-light:oklch(.18 .018 270);
+    --cyan-glow:oklch(.86 .18 185);
+    --gold:oklch(.78 .15 70);
+    --background:oklch(.11 .012 270);
+    --foreground:oklch(.97 .005 250);
+    --card:oklch(.16 .016 270);
+    --muted:oklch(.20 .018 270);
+    --muted-foreground:oklch(.68 .02 260);
+    --border:oklch(.97 .005 250 / .10);
+    --primary:var(--cyan-glow);
+    --primary-foreground:var(--obsidian);
+    --accent:var(--gold);
+    --font-display:"Playfair Display",Georgia,serif;
+    --font-sans:"DM Sans",system-ui,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;border-color:var(--border)}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--background);color:var(--foreground);
+    font-family:var(--font-sans);-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;position:relative;line-height:1.55;
+  }
+  h1,h2,h3,.font-display{font-family:var(--font-display);letter-spacing:-.02em;margin:0}
+  code,pre,.font-mono{font-family:var(--font-mono)}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+  /* Grain & ambient glows */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(60% 50% at 80% 0%, oklch(.86 .18 185 / .10), transparent 60%),
+      radial-gradient(40% 40% at 0% 100%, oklch(.78 .15 70 / .08), transparent 60%);
+  }
+
+  .container{max-width:1200px;margin:0 auto;padding:0 1.25rem;position:relative;z-index:2}
+  @media(min-width:768px){.container{padding:0 2rem}}
+
+  .glass{background:linear-gradient(180deg,oklch(1 0 0 / .04),oklch(1 0 0 / .02));backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid oklch(1 0 0 / .08)}
+  .glass-strong{background:linear-gradient(180deg,oklch(1 0 0 / .07),oklch(1 0 0 / .03));backdrop-filter:blur(28px) saturate(160%);border:1px solid oklch(1 0 0 / .12)}
+  .text-gradient-cyan{background:linear-gradient(135deg,var(--cyan-glow),oklch(.92 .12 200));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .text-gradient-gold{background:linear-gradient(135deg,var(--gold),oklch(.88 .12 80));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .text-gradient-duo{background:linear-gradient(120deg,var(--cyan-glow) 0%,oklch(.95 .02 250) 45%,var(--gold) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .glow-cyan{box-shadow:0 0 40px -8px oklch(.86 .18 185 / .45),0 0 80px -20px oklch(.86 .18 185 / .25)}
+  .mono-label{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.2em;color:var(--cyan-glow);text-transform:uppercase}
+  .muted{color:var(--muted-foreground)}
+
+  .btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:9999px;padding:.7rem 1.1rem;font-size:.9rem;font-weight:500;transition:all .25s ease}
+  .btn-primary{background:var(--cyan-glow);color:var(--obsidian)}
+  .btn-primary:hover{transform:scale(1.03);box-shadow:0 0 40px -8px oklch(.86 .18 185 / .55)}
+  .btn-ghost{border:1px solid oklch(1 0 0 / .15);color:var(--foreground)}
+  .btn-ghost:hover{background:oklch(1 0 0 / .05)}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* NAV */
+  header.nav{position:fixed;inset:0 0 auto 0;z-index:50;padding:1.25rem 0;transition:padding .4s}
+  header.nav.scrolled{padding:.75rem 0}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:0 1.25rem;transition:all .3s}
+  header.nav.scrolled .nav-inner{max-width:1100px;border-radius:9999px;padding:.6rem 1.25rem;background:linear-gradient(180deg,oklch(1 0 0 / .07),oklch(1 0 0 / .03));backdrop-filter:blur(28px) saturate(160%);border:1px solid oklch(1 0 0 / .12)}
+  .brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-size:1.15rem;font-weight:600}
+  .brand-mark{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:.5rem;background:linear-gradient(135deg,var(--cyan-glow),var(--gold));color:var(--obsidian);font-weight:700}
+  .brand-mark::after{content:"";position:absolute;inset:0;border-radius:.5rem;background:var(--cyan-glow);filter:blur(10px);opacity:.55;z-index:-1}
+  .nav-links{display:none;gap:1.5rem}
+  .nav-links a{font-size:.9rem;color:var(--muted-foreground);transition:color .2s}
+  .nav-links a:hover{color:var(--foreground)}
+  .nav-cta{display:none}
+  .menu-btn{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:9999px;background:linear-gradient(180deg,oklch(1 0 0 / .04),oklch(1 0 0 / .02));border:1px solid oklch(1 0 0 / .08)}
+  @media(min-width:768px){
+    .nav-links{display:flex}.nav-cta{display:inline-flex}.menu-btn{display:none}
+  }
+  .mobile-drawer{position:fixed;left:1rem;right:1rem;top:68px;border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:.25rem;transform-origin:top;transition:opacity .25s,transform .25s;opacity:0;transform:scale(.95);pointer-events:none}
+  .mobile-drawer.open{opacity:1;transform:none;pointer-events:auto}
+  .mobile-drawer a{padding:.6rem .75rem;border-radius:.5rem;font-size:1rem}
+  .mobile-drawer a:hover{background:oklch(1 0 0 / .05)}
+  @media(min-width:768px){.mobile-drawer{display:none}}
+
+  /* HERO */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:8rem 0 6rem;overflow:hidden}
+  #particles{position:absolute;inset:0;width:100%;height:100%;mask-image:radial-gradient(ellipse at center,#000 55%,transparent 90%)}
+  .hero h1{font-size:clamp(2.6rem,7vw,5.5rem);font-weight:700;line-height:1.05}
+  .hero .sub{margin-top:1.5rem;max-width:640px;color:var(--muted-foreground);font-size:1.125rem;min-height:3.5rem}
+  .typewriter{color:var(--foreground)}
+  .typewriter::after{content:"|";color:var(--cyan-glow);margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+  .hero-ctas{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.75rem}
+  .hero-badge{margin-top:2.5rem;display:inline-flex;align-items:center;gap:.6rem;padding:.5rem .9rem;border-radius:9999px;font-size:.8rem;color:var(--muted-foreground);background:linear-gradient(180deg,oklch(1 0 0 / .04),oklch(1 0 0 / .02));border:1px solid oklch(1 0 0 / .08)}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan-glow);box-shadow:0 0 0 0 oklch(.86 .18 185 / .55);animation:pulse-glow 2.4s ease-out infinite}
+  @keyframes pulse-glow{0%,100%{box-shadow:0 0 0 0 oklch(.86 .18 185 / .55)}50%{box-shadow:0 0 0 14px oklch(.86 .18 185 / 0)}}
+  .scroll-indicator{position:absolute;left:50%;bottom:1.75rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--muted-foreground);font-size:.7rem;letter-spacing:.2em;font-family:var(--font-mono)}
+  .scroll-indicator svg{animation:bounce-soft 1.8s ease-in-out infinite}
+  @keyframes bounce-soft{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(8px);opacity:1}}
+
+  /* SECTIONS */
+  section.block{padding:6rem 0;position:relative}
+  .section-tag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.2em;color:var(--cyan-glow);text-transform:uppercase}
+  .section-h{font-size:clamp(2rem,4.4vw,3.4rem);font-weight:600;margin-top:.75rem;line-height:1.1}
+  .section-lead{margin-top:1rem;max-width:640px;color:var(--muted-foreground);font-size:1.05rem}
+
+  /* WHAT IS AI */
+  .grid-2{display:grid;gap:2rem}
+  @media(min-width:900px){.grid-2{grid-template-columns:1fr 1fr;gap:3rem}}
+  .recipe{padding:1.75rem;border-radius:1.25rem}
+  .recipe ul{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.6rem}
+  .recipe li{display:flex;gap:.75rem;padding:.6rem .75rem;border-radius:.6rem;background:oklch(1 0 0 / .03)}
+  .flips{display:grid;gap:1rem;grid-template-columns:repeat(3,1fr);margin-top:1.5rem}
+  .flip{perspective:1000px;height:160px}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d;cursor:pointer}
+  .flip.is-flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{position:absolute;inset:0;border-radius:.9rem;padding:1rem;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,oklch(1 0 0 / .05),oklch(1 0 0 / .02));border:1px solid oklch(1 0 0 / .08)}
+  .flip-back{transform:rotateY(180deg);font-size:.85rem;color:var(--muted-foreground)}
+  .flip-emoji{font-size:1.6rem}
+  .slider-card{margin-top:1.5rem;padding:1.25rem;border-radius:1rem}
+  .slider-card input[type=range]{width:100%}
+  .conf-bar{height:10px;border-radius:9999px;background:oklch(1 0 0 / .08);overflow:hidden;margin-top:.75rem}
+  .conf-fill{height:100%;background:linear-gradient(90deg,var(--cyan-glow),var(--gold));transition:width .2s}
+
+  /* HOW IT WORKS */
+  .toggle{display:inline-flex;padding:.25rem;border-radius:9999px;background:oklch(1 0 0 / .05);border:1px solid oklch(1 0 0 / .1)}
+  .toggle button{padding:.5rem 1rem;border-radius:9999px;font-size:.85rem;color:var(--muted-foreground);transition:all .2s}
+  .toggle button.active{background:var(--cyan-glow);color:var(--obsidian)}
+  .pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:2rem 0;font-family:var(--font-mono);font-size:.75rem}
+  .pipeline div{padding:.75rem;border-radius:.5rem;text-align:center;background:oklch(1 0 0 / .04);border:1px solid oklch(1 0 0 / .08)}
+  .accordion{display:grid;gap:.5rem;margin-top:1.5rem}
+  .acc-item{border:1px solid oklch(1 0 0 / .08);border-radius:.75rem;background:oklch(1 0 0 / .03);overflow:hidden}
+  .acc-q{width:100%;text-align:left;padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+  .acc-q .chev{transition:transform .3s}
+  .acc-item.open .acc-q .chev{transform:rotate(180deg)}
+  .acc-a{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 1.25rem;color:var(--muted-foreground)}
+  .acc-item.open .acc-a{max-height:400px;padding:0 1.25rem 1.25rem}
+  pre.code{background:#0b0b14;border:1px solid oklch(1 0 0 / .08);border-radius:.75rem;padding:1rem;overflow:auto;font-size:.85rem;color:#d6e2ff;margin-top:1.5rem}
+  pre.code .k{color:#7dd3fc}.code .s{color:#fcd34d}.code .c{color:#64748b;font-style:italic}
+
+  /* USE CASES */
+  .bento{display:grid;gap:1rem;grid-template-columns:repeat(2,1fr);margin-top:2rem}
+  @media(min-width:900px){.bento{grid-template-columns:repeat(4,1fr)}}
+  .bento .card{position:relative;padding:1.25rem;border-radius:1rem;overflow:hidden;transition:transform .3s;background:linear-gradient(180deg,oklch(1 0 0 / .04),oklch(1 0 0 / .02));border:1px solid oklch(1 0 0 / .08);min-height:170px}
+  .bento .card:hover{transform:translateY(-4px)}
+  .bento .card.lg{grid-column:span 2}
+  .bento .card .ico{font-size:1.6rem}
+  .bento .card .tag{display:inline-block;margin-top:.6rem;padding:.15rem .55rem;border-radius:9999px;font-size:.7rem;font-family:var(--font-mono);background:oklch(1 0 0 / .06);border:1px solid oklch(1 0 0 / .1)}
+  .bento .card h3{margin-top:.5rem;font-family:var(--font-sans);font-size:1.05rem;font-weight:600}
+  .bento .card p{margin:.4rem 0 0;color:var(--muted-foreground);font-size:.9rem}
+  .bento .card .more{max-height:0;overflow:hidden;transition:max-height .35s;color:var(--muted-foreground);font-size:.85rem}
+  .bento .card:hover .more{max-height:200px;margin-top:.6rem}
+  .bento .card .more ul{margin:0;padding-left:1.1rem}
+
+  /* DEMO */
+  .demo{padding:2rem;border-radius:1.25rem}
+  .presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+  .presets button{padding:.45rem .8rem;border-radius:9999px;font-size:.8rem;background:oklch(1 0 0 / .04);border:1px solid oklch(1 0 0 / .1);color:var(--muted-foreground)}
+  .presets button:hover{color:var(--foreground);border-color:oklch(.86 .18 185 / .4)}
+  .demo textarea{width:100%;min-height:90px;padding:.9rem 1rem;border-radius:.75rem;background:oklch(0 0 0 / .35);border:1px solid oklch(1 0 0 / .12);color:var(--foreground);font-family:inherit;font-size:1rem;resize:vertical}
+  .demo textarea:focus{outline:none;border-color:oklch(.86 .18 185 / .5);box-shadow:0 0 0 3px oklch(.86 .18 185 / .15)}
+  .demo .actions{margin-top:.8rem;display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+  .demo .out{margin-top:1.25rem;padding:1.1rem;border-radius:.75rem;background:oklch(0 0 0 / .35);border:1px solid oklch(1 0 0 / .08);min-height:120px;white-space:pre-wrap;font-size:.95rem;line-height:1.6}
+  .thinking{display:inline-flex;gap:4px;align-items:center}
+  .thinking span{width:6px;height:6px;border-radius:50%;background:var(--cyan-glow);opacity:.6;animation:bounce-soft 1.2s ease-in-out infinite}
+  .thinking span:nth-child(2){animation-delay:.15s}
+  .thinking span:nth-child(3){animation-delay:.3s}
+
+  /* PATHS */
+  .paths{display:grid;gap:1.5rem;margin-top:2rem}
+  @media(min-width:900px){.paths{grid-template-columns:1fr 1fr}}
+  .path{padding:1.75rem;border-radius:1.25rem}
+  .path h3{font-size:1.4rem;margin-bottom:.25rem}
+  .timeline{margin-top:1.25rem;display:grid;gap:.6rem;position:relative}
+  .step{display:flex;gap:.85rem;align-items:flex-start;padding:.75rem .9rem;border-radius:.7rem;background:oklch(1 0 0 / .03);border:1px solid oklch(1 0 0 / .06);cursor:pointer;transition:all .2s}
+  .step:hover{background:oklch(1 0 0 / .06)}
+  .step.done{border-color:oklch(.86 .18 185 / .4);background:oklch(.86 .18 185 / .07)}
+  .step .num{flex:0 0 28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:.8rem;background:oklch(1 0 0 / .06);border:1px solid oklch(1 0 0 / .12)}
+  .step.done .num{background:var(--cyan-glow);color:var(--obsidian);border-color:var(--cyan-glow)}
+  .step small{display:block;color:var(--muted-foreground);font-size:.78rem;margin-top:.15rem}
+  .progress{height:6px;border-radius:9999px;background:oklch(1 0 0 / .08);overflow:hidden;margin-top:1rem}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--cyan-glow),var(--gold));transition:width .3s}
+
+  /* ETHICS */
+  .ethics-grid{display:grid;gap:1rem;grid-template-columns:repeat(1,1fr);margin-top:2rem}
+  @media(min-width:768px){.ethics-grid{grid-template-columns:repeat(3,1fr)}}
+  .ethics-card{padding:1.5rem;border-radius:1rem;background:linear-gradient(180deg,oklch(1 0 0 / .04),oklch(1 0 0 / .02));border:1px solid oklch(1 0 0 / .08)}
+  .ethics-card .ico{font-size:1.8rem}
+  .ethics-card h3{margin:.5rem 0 .25rem;font-family:var(--font-sans);font-size:1.1rem;font-weight:600}
+  .pullquote{margin-top:3rem;padding:2rem;border-left:3px solid var(--cyan-glow);font-family:var(--font-display);font-size:1.6rem;line-height:1.4;color:var(--foreground);background:oklch(1 0 0 / .02)}
+  .pullquote .dropcap{float:left;font-size:4rem;line-height:.85;padding-right:.5rem;color:var(--gold);font-weight:700}
+
+  /* FAQ */
+  .faq-search{width:100%;padding:.85rem 1rem;border-radius:.75rem;background:oklch(0 0 0 / .35);border:1px solid oklch(1 0 0 / .12);color:var(--foreground);margin:1.5rem 0;font-size:1rem}
+  .faq-search:focus{outline:none;border-color:oklch(.86 .18 185 / .5)}
+  .badge{display:inline-block;font-family:var(--font-mono);font-size:.65rem;padding:.1rem .45rem;border-radius:.3rem;margin-right:.5rem;letter-spacing:.1em}
+  .badge.tech{background:oklch(.6 .2 240 / .2);color:oklch(.85 .12 240)}
+  .badge.nontech{background:oklch(.78 .15 70 / .15);color:var(--gold)}
+  .badge.both{background:oklch(.86 .18 185 / .15);color:var(--cyan-glow)}
+
+  /* NEWSLETTER */
+  .newsletter-card{position:relative;overflow:hidden;border-radius:2rem;padding:2.5rem;margin-top:2rem}
+  @media(min-width:768px){.newsletter-card{padding:4rem}}
+  .newsletter-bg{position:absolute;inset:0;z-index:-1;opacity:.6;background-size:200% 200%;animation:gradient-shift 10s ease infinite;background:radial-gradient(60% 80% at 20% 20%,oklch(.86 .18 185 / .35),transparent 70%),radial-gradient(60% 80% at 80% 80%,oklch(.78 .15 70 / .35),transparent 70%)}
+  @keyframes gradient-shift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .newsletter-grid{display:grid;gap:2rem;align-items:center}
+  @media(min-width:900px){.newsletter-grid{grid-template-columns:1.2fr 1fr}}
+  .news-form{display:flex;flex-direction:column;gap:.75rem}
+  .news-row{display:flex;flex-direction:column;gap:.6rem}
+  @media(min-width:520px){.news-row{flex-direction:row}}
+  .news-row input{flex:1;padding:.85rem 1rem;border-radius:.75rem;background:oklch(0 0 0 / .4);border:1px solid oklch(1 0 0 / .15);color:var(--foreground);font-size:1rem}
+  .news-row input:focus{outline:none;border-color:oklch(.86 .18 185 / .6)}
+  .avatars{display:flex}
+  .avatars span{width:32px;height:32px;border-radius:50%;border:2px solid var(--background);margin-left:-8px}
+  .avatars span:first-child{margin-left:0}
+
+  /* FOOTER */
+  footer{padding:4rem 0 3rem;position:relative;border-top:1px solid transparent;background:linear-gradient(180deg,transparent,oklch(0 0 0 / .3))}
+  footer::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan-glow),transparent);opacity:.5}
+  .foot-grid{display:grid;gap:2rem}
+  @media(min-width:768px){.foot-grid{grid-template-columns:2fr 1fr 1fr}}
+  .foot-col h4{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.2em;color:var(--muted-foreground);text-transform:uppercase;margin-bottom:.75rem}
+  .foot-col a{display:block;padding:.25rem 0;color:var(--muted-foreground);font-size:.9rem}
+  .foot-col a:hover{color:var(--foreground)}
+  .foot-bottom{margin-top:3rem;padding-top:1.5rem;border-top:1px solid oklch(1 0 0 / .06);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;color:var(--muted-foreground);font-size:.8rem}
+
+  /* CURSOR */
+  .cur-dot,.cur-ring{position:fixed;left:0;top:0;z-index:100;pointer-events:none;display:none}
+  @media(min-width:900px) and (pointer:fine){.cur-dot,.cur-ring{display:block}}
+  .cur-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan-glow);box-shadow:0 0 12px oklch(.86 .18 185 / .9)}
+  .cur-ring{width:36px;height:36px;border-radius:50%;border:1px solid oklch(.86 .18 185 / .6)}
+
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="cur-ring" id="curRing"></div>
+<div class="cur-dot" id="curDot"></div>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">A</span>
+      <span>AI <span class="text-gradient-cyan">Unlocked</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#what">What is AI</a>
+      <a href="#how">How it works</a>
+      <a href="#use-cases">Use Cases</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#paths">Learn</a>
+      <a href="#ethics">Ethics</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#demo" class="btn btn-primary nav-cta">Try AI Live</a>
+    <button class="menu-btn" aria-label="Menu" id="menuBtn">
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </div>
+  <div class="mobile-drawer glass-strong" id="mobileDrawer">
+    <a href="#what">What is AI</a>
+    <a href="#how">How it works</a>
+    <a href="#use-cases">Use Cases</a>
+    <a href="#demo">Live Demo</a>
+    <a href="#paths">Learn</a>
+    <a href="#ethics">Ethics</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <canvas id="particles"></canvas>
+  <div class="container">
+    <p class="mono-label reveal">01 — INTRODUCTION</p>
+    <h1 class="reveal" style="margin-top:1rem">
+      <span class="text-gradient-duo">AI is for Everyone.</span>
+    </h1>
+    <p class="sub reveal"><span class="typewriter" id="tw"></span></p>
+    <div class="hero-ctas reveal">
+      <a href="#what" class="btn btn-primary">Explore for Beginners →</a>
+      <a href="#how" class="btn btn-ghost">Developer Deep Dive →</a>
+    </div>
+    <div class="hero-badge reveal">
+      <span class="pulse-dot"></span> Trusted by 10,000+ learners
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    SCROLL
+    <svg width="14" height="20" viewBox="0 0 14 20" fill="none"><path d="M7 1v17m0 0L1 12m6 6l6-6" stroke="currentColor" stroke-width="1.5"/></svg>
+  </div>
+</section>
+
+<!-- WHAT IS AI -->
+<section class="block" id="what">
+  <div class="container">
+    <p class="section-tag reveal">02 — FOR HUMANS</p>
+    <h2 class="section-h reveal">What is AI, really? <span class="text-gradient-cyan">A recipe.</span></h2>
+    <p class="section-lead reveal">Forget the hype. Artificial intelligence is just a clever way of teaching machines to spot patterns — using ingredients you already understand.</p>
+
+    <div class="grid-2" style="margin-top:2.5rem">
+      <div class="recipe glass reveal">
+        <p class="mono-label">THE RECIPE</p>
+        <h3 style="font-family:var(--font-sans);font-size:1.3rem;font-weight:600;margin-top:.5rem">AI = Data + Algorithm + Model + Feedback</h3>
+        <ul>
+          <li><span style="font-size:1.3rem">🥬</span><div><strong>Ingredients (Data)</strong><br/><span class="muted" style="font-size:.9rem">Photos, text, sounds — examples to learn from.</span></div></li>
+          <li><span style="font-size:1.3rem">📜</span><div><strong>Recipe (Algorithm)</strong><br/><span class="muted" style="font-size:.9rem">Step-by-step instructions for spotting patterns.</span></div></li>
+          <li><span style="font-size:1.3rem">👨‍🍳</span><div><strong>Chef (Model)</strong><br/><span class="muted" style="font-size:.9rem">The trained system that produces results.</span></div></li>
+          <li><span style="font-size:1.3rem">🔁</span><div><strong>Tasting (Feedback)</strong><br/><span class="muted" style="font-size:.9rem">Humans correct mistakes so the chef improves.</span></div></li>
+        </ul>
+      </div>
+
+      <div class="reveal">
+        <p class="muted">Tap a card to flip it and learn more.</p>
+        <div class="flips">
+          <div class="flip" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face"><span class="flip-emoji">📦</span><strong style="margin-top:.4rem">Data</strong><span class="muted" style="font-size:.8rem">Examples we feed in</span></div>
+              <div class="flip-face flip-back">Quality matters more than quantity. Bad data = bad AI.</div>
+            </div>
+          </div>
+          <div class="flip" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face"><span class="flip-emoji">🧠</span><strong style="margin-top:.4rem">Training</strong><span class="muted" style="font-size:.8rem">The learning phase</span></div>
+              <div class="flip-face flip-back">Models tune billions of tiny dials until predictions improve.</div>
+            </div>
+          </div>
+          <div class="flip" data-flip>
+            <div class="flip-inner">
+              <div class="flip-face"><span class="flip-emoji">✨</span><strong style="margin-top:.4rem">Output</strong><span class="muted" style="font-size:.8rem">A best guess</span></div>
+              <div class="flip-face flip-back">AI gives probabilities, not certainties. Always verify.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-card glass">
+          <p class="mono-label">AI CONFIDENCE</p>
+          <p style="margin:.5rem 0 0">How sure should we trust an AI? <strong id="confLabel">70%</strong></p>
+          <div class="conf-bar"><div class="conf-fill" id="confFill" style="width:70%"></div></div>
+          <input type="range" min="0" max="100" value="70" id="confSlider" style="margin-top:.75rem"/>
+          <p class="muted" style="font-size:.8rem;margin-top:.5rem">Even a 95% confident AI is wrong 1 in 20 times. Stay critical.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="block" id="how" style="background:linear-gradient(180deg,transparent,oklch(1 0 0 / .015),transparent)">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+      <div>
+        <p class="section-tag reveal">03 — UNDER THE HOOD</p>
+        <h2 class="section-h reveal">How AI <span class="text-gradient-gold">actually works.</span></h2>
+      </div>
+      <div class="toggle reveal" role="tablist" id="modeToggle">
+        <button class="active" data-mode="beginner">🟢 Beginner</button>
+        <button data-mode="tech">🔵 Technical</button>
+      </div>
+    </div>
+
+    <div class="pipeline reveal" id="pipeline">
+      <div>Input</div><div>Tokenize</div><div>Embed</div><div>Transformer</div><div>Output</div>
+    </div>
+
+    <div id="howContent" class="reveal"></div>
+
+    <div class="accordion reveal">
+      <div class="acc-item"><button class="acc-q">Neural Networks & Backpropagation<span class="chev">▾</span></button><div class="acc-a"><p>Networks of "neurons" pass signals forward, then errors flow backward to adjust weights — that's backpropagation. It's how the model learns from mistakes.</p></div></div>
+      <div class="acc-item"><button class="acc-q">Large Language Models (LLMs)<span class="chev">▾</span></button><div class="acc-a"><p>LLMs predict the next token given prior context. Trained on trillions of tokens, they develop emergent abilities like reasoning and translation.</p></div></div>
+      <div class="acc-item"><button class="acc-q">RLHF — Reinforcement Learning from Human Feedback<span class="chev">▾</span></button><div class="acc-a"><p>Humans rank model outputs; a reward model learns those preferences; the LLM is fine-tuned to align with them. This is what makes assistants feel "helpful."</p></div></div>
+      <div class="acc-item"><button class="acc-q">RAG — Retrieval-Augmented Generation<span class="chev">▾</span></button><div class="acc-a"><p>Instead of memorizing everything, RAG looks up relevant documents at query time and feeds them into the model — reducing hallucinations and enabling up-to-date answers.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="block" id="use-cases">
+  <div class="container">
+    <p class="section-tag reveal">04 — IN THE WILD</p>
+    <h2 class="section-h reveal">AI is already <span class="text-gradient-cyan">everywhere.</span></h2>
+    <p class="section-lead reveal">From hospitals to harvests, intelligent systems are quietly reshaping every industry.</p>
+
+    <div class="bento" id="bento"></div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section class="block" id="demo">
+  <div class="container" style="max-width:880px">
+    <div style="text-align:center">
+      <p class="section-tag reveal">05 — TRY IT</p>
+      <h2 class="section-h reveal">Talk to an <span class="text-gradient-duo">AI right now.</span></h2>
+      <p class="section-lead reveal" style="margin-left:auto;margin-right:auto">Type any question. Watch the model respond in real time.</p>
+    </div>
+
+    <div class="demo glass-strong reveal" style="margin-top:2.5rem">
+      <p class="mono-label">POWERED BY CLAUDE / GEMINI</p>
+      <div class="presets">
+        <button data-preset="Explain quantum computing simply">Explain quantum computing simply</button>
+        <button data-preset="Write a Python function to sort a list">Write a Python function to sort a list</button>
+        <button data-preset="What are the ethical risks of AI?">What are the ethical risks of AI?</button>
+      </div>
+      <textarea id="prompt" placeholder="Ask anything..."></textarea>
+      <div class="actions">
+        <span class="muted" style="font-size:.8rem">⚠️ Standalone HTML demo — wire to your AI endpoint to enable.</span>
+        <button class="btn btn-primary" id="askBtn">Ask AI →</button>
+      </div>
+      <div class="out" id="out">Your answer will stream here…</div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNING PATHS -->
+<section class="block" id="paths">
+  <div class="container">
+    <p class="section-tag reveal">06 — LEVEL UP</p>
+    <h2 class="section-h reveal">Pick your <span class="text-gradient-gold">learning path.</span></h2>
+    <p class="section-lead reveal">Click steps to mark them complete. Your progress is saved locally.</p>
+
+    <div class="paths">
+      <div class="path glass reveal">
+        <h3>🌱 Beginner Path</h3>
+        <p class="muted" style="font-size:.9rem">From curious to confident in 5 steps.</p>
+        <div class="progress"><div id="progBeg" style="width:0%"></div></div>
+        <div class="timeline" data-path="beg" id="pathBeg"></div>
+      </div>
+      <div class="path glass reveal">
+        <h3>⚙️ Developer Path</h3>
+        <p class="muted" style="font-size:.9rem">From Python to production-grade ML.</p>
+        <div class="progress"><div id="progDev" style="width:0%"></div></div>
+        <div class="timeline" data-path="dev" id="pathDev"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ETHICS -->
+<section class="block" id="ethics">
+  <div class="container">
+    <p class="section-tag reveal">07 — RESPONSIBILITY</p>
+    <h2 class="section-h reveal">The ethics of <span class="text-gradient-gold">intelligent machines.</span></h2>
+
+    <div class="ethics-grid">
+      <div class="ethics-card reveal"><div class="ico">⚖️</div><h3>Bias</h3><p class="muted" style="font-size:.9rem">Models inherit the prejudices in their training data. A hiring AI trained on biased history will replicate that bias at scale.</p><p style="margin-top:.5rem;font-size:.85rem"><strong>Solution:</strong> diverse data, audits, transparent benchmarks.</p></div>
+      <div class="ethics-card reveal"><div class="ico">🔒</div><h3>Privacy</h3><p class="muted" style="font-size:.9rem">AI thrives on data — your data. Conversations, faces, voices can be retained, analyzed, and even leaked.</p><p style="margin-top:.5rem;font-size:.85rem"><strong>Solution:</strong> on-device inference, encryption, opt-in by default.</p></div>
+      <div class="ethics-card reveal"><div class="ico">📰</div><h3>Misinformation</h3><p class="muted" style="font-size:.9rem">Generative AI can fabricate convincing text, images, and video — eroding our shared reality.</p><p style="margin-top:.5rem;font-size:.85rem"><strong>Solution:</strong> watermarking, provenance standards, media literacy.</p></div>
+    </div>
+
+    <blockquote class="pullquote reveal">
+      <span class="dropcap">W</span>ith great power comes great responsibility. The future of AI is not just engineered — it is governed, debated, and chosen, every single day.
+    </blockquote>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq">
+  <div class="container" style="max-width:860px">
+    <p class="section-tag reveal">08 — QUESTIONS</p>
+    <h2 class="section-h reveal">Frequently <span class="text-gradient-cyan">asked.</span></h2>
+    <input class="faq-search reveal" id="faqSearch" placeholder="Search questions..." />
+    <div class="accordion" id="faqList"></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="block">
+  <div class="container">
+    <div class="newsletter-card glass-strong reveal">
+      <div class="newsletter-bg"></div>
+      <div class="newsletter-grid">
+        <div>
+          <p class="mono-label">09 — JOIN US</p>
+          <h2 class="section-h" style="margin-top:.75rem">Stay ahead of <br/>the <span class="text-gradient-duo">AI curve.</span></h2>
+          <p class="section-lead">A weekly dispatch on what matters in AI — for builders, thinkers, and everyone in between. No hype. No spam.</p>
+          <div style="margin-top:1.5rem;display:flex;align-items:center;gap:1rem">
+            <div class="avatars">
+              <span style="background:oklch(.86 .18 185)"></span>
+              <span style="background:oklch(.78 .15 70)"></span>
+              <span style="background:oklch(.7 .18 320)"></span>
+              <span style="background:oklch(.7 .18 150)"></span>
+              <span style="background:oklch(.7 .2 30)"></span>
+            </div>
+            <p class="mono-label" style="color:var(--muted-foreground)">Loved by 10,000+ readers</p>
+          </div>
+        </div>
+        <form class="news-form" id="newsForm">
+          <label class="mono-label" for="email" style="color:var(--muted-foreground)">YOUR EMAIL</label>
+          <div class="news-row">
+            <input id="email" type="email" required placeholder="you@brilliant.com" />
+            <button class="btn btn-primary" type="submit" id="newsBtn">Subscribe</button>
+          </div>
+          <p class="muted" style="font-size:.78rem">No spam. Unsubscribe anytime. Loved by 10k+ readers.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <a href="#top" class="brand"><span class="brand-mark">A</span><span>AI <span class="text-gradient-cyan">Unlocked</span></span></a>
+        <p class="muted" style="margin-top:1rem;max-width:380px;font-size:.9rem">A field guide to artificial intelligence — bridging curious beginners and seasoned developers with editorial clarity.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Explore</h4>
+        <a href="#what">What is AI</a><a href="#how">How it works</a><a href="#use-cases">Use Cases</a><a href="#demo">Live Demo</a>
+      </div>
+      <div class="foot-col">
+        <h4>Connect</h4>
+        <a href="#">Twitter / X</a><a href="#">GitHub</a><a href="#">Newsletter</a><a href="#">Contact</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> AI Unlocked. All rights reserved.</span>
+      <span>Built with ✦ Claude AI</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------- CURSOR ---------- */
+(function(){
+  if (matchMedia('(pointer:coarse)').matches) return;
+  const dot=document.getElementById('curDot'), ring=document.getElementById('curRing');
+  let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y;
+  addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY});
+  (function tick(){
+    rx+=(x-rx)*.18; ry+=(y-ry)*.18;
+    dot.style.transform=`translate3d(${x-4}px,${y-4}px,0)`;
+    ring.style.transform=`translate3d(${rx-18}px,${ry-18}px,0)`;
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ---------- NAV ---------- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>12),{passive:true});
+const drawer=document.getElementById('mobileDrawer');
+document.getElementById('menuBtn').onclick=()=>drawer.classList.toggle('open');
+drawer.querySelectorAll('a').forEach(a=>a.onclick=()=>drawer.classList.remove('open'));
+
+/* ---------- REVEAL ---------- */
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- TYPEWRITER ---------- */
+(function(){
+  const lines=["Whether you code or not.","Whether you're a doctor, designer, or student.","The future belongs to those who understand it."];
+  const el=document.getElementById('tw'); let i=0,j=0,del=false;
+  (function loop(){
+    const s=lines[i];
+    el.textContent = del ? s.slice(0,--j) : s.slice(0,++j);
+    if(!del && j===s.length){del=true;setTimeout(loop,1600);return}
+    if(del && j===0){del=false;i=(i+1)%lines.length}
+    setTimeout(loop, del?28:55);
+  })();
+})();
+
+/* ---------- PARTICLE FIELD ---------- */
+(function(){
+  const c=document.getElementById('particles'),ctx=c.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let w,h,dpr=Math.min(devicePixelRatio||1,2),pts=[],raf;
+  function resize(){
+    w=c.clientWidth;h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.min(90,Math.floor(w*h/16000));
+    pts=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i];a.x+=a.vx;a.y+=a.vy;
+      if(a.x<0||a.x>w)a.vx*=-1; if(a.y<0||a.y>h)a.vy*=-1;
+      for(let j=i+1;j<pts.length;j++){
+        const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+        if(d2<130*130){
+          const o=1-d2/(130*130);
+          ctx.strokeStyle=`rgba(0,245,212,${o*.18})`;ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+    }
+    for(const p of pts){ctx.fillStyle='rgba(0,245,212,.85)';ctx.beginPath();ctx.arc(p.x,p.y,1.4,0,Math.PI*2);ctx.fill()}
+    if(!reduce) raf=requestAnimationFrame(draw);
+  }
+  resize();draw();addEventListener('resize',resize);
+})();
+
+/* ---------- FLIP CARDS ---------- */
+document.querySelectorAll('[data-flip]').forEach(el=>el.onclick=()=>el.classList.toggle('is-flipped'));
+
+/* ---------- CONFIDENCE SLIDER ---------- */
+const cs=document.getElementById('confSlider'),cf=document.getElementById('confFill'),cl=document.getElementById('confLabel');
+cs.oninput=()=>{cf.style.width=cs.value+'%';cl.textContent=cs.value+'%'};
+
+/* ---------- HOW IT WORKS — MODE TOGGLE ---------- */
+const howContent=document.getElementById('howContent');
+const modes={
+  beginner:`<p style="margin-top:1.5rem;color:var(--muted-foreground);max-width:680px">Picture autocomplete on steroids. The AI breaks your sentence into chunks, turns each chunk into numbers, then guesses what comes next — billions of times per second. The magic is that with enough practice, "guess the next word" becomes "write a poem," "explain a contract," or "debug your code."</p>`,
+  tech:`<p style="margin-top:1.5rem;color:var(--muted-foreground);max-width:680px">Tokens are mapped to dense vectors via an embedding matrix. Self-attention layers compute Q·Kᵀ over the sequence, weighted by softmax, then aggregate V. Stacked transformer blocks refine representations until a final linear+softmax produces a probability distribution over the vocabulary.</p>
+  <pre class="code"><span class="c"># Minimal attention sketch</span>
+<span class="k">import</span> torch, torch.nn.functional <span class="k">as</span> F
+
+<span class="k">def</span> attention(Q, K, V):
+    scores = Q @ K.transpose(-2,-1) / (Q.size(-1) ** 0.5)
+    weights = F.softmax(scores, dim=-1)
+    <span class="k">return</span> weights @ V</pre>`
+};
+function setMode(m){
+  howContent.innerHTML=modes[m];
+  document.querySelectorAll('#modeToggle button').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+}
+document.querySelectorAll('#modeToggle button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+setMode('beginner');
+
+/* ---------- ACCORDIONS ---------- */
+function bindAcc(scope=document){
+  scope.querySelectorAll('.acc-item').forEach(it=>{
+    const q=it.querySelector('.acc-q');
+    if(q.dataset.bound) return; q.dataset.bound='1';
+    q.onclick=()=>it.classList.toggle('open');
+  });
+}
+bindAcc();
+
+/* ---------- USE CASES ---------- */
+const cases=[
+  {ico:'🏥',ind:'Healthcare',t:'Diagnose faster',d:'AI spots tumors in scans with radiologist-level accuracy.',m:['Detect diabetic retinopathy','Predict sepsis 6h early','Drug discovery acceleration'],lg:true},
+  {ico:'🎓',ind:'Education',t:'Tutor for everyone',d:'Personalized learning that adapts to each student.',m:['Adaptive practice problems','Essay feedback in seconds','Multilingual translation']},
+  {ico:'💰',ind:'Finance',t:'Spot fraud in milliseconds',d:'Real-time anomaly detection on billions of transactions.',m:['Card fraud prevention','Algorithmic trading signals','Credit risk scoring']},
+  {ico:'🎨',ind:'Creative Arts',t:'Co-create with machines',d:'Image, music, and video generation as a creative partner.',m:['Concept art prototyping','Voice cloning for dubbing','Music composition assist']},
+  {ico:'⚖️',ind:'Legal',t:'Contracts at scale',d:'Review thousands of documents in minutes, not weeks.',m:['Clause extraction','Case-law search','Compliance monitoring']},
+  {ico:'🛍️',ind:'Retail',t:'Hyper-personal commerce',d:'Recommendations that feel like a personal shopper.',m:['Demand forecasting','Visual search','Dynamic pricing'],lg:true},
+  {ico:'🌾',ind:'Agriculture',t:'Smart farming',d:'Drones + computer vision to optimize every acre.',m:['Crop disease detection','Precision irrigation','Yield prediction']},
+  {ico:'🛡️',ind:'Cybersecurity',t:'Defend at machine speed',d:'Behavioral models flag intrusions humans miss.',m:['Phishing classification','Zero-day pattern detection','Insider-threat scoring']},
+];
+document.getElementById('bento').innerHTML = cases.map(c=>`
+  <div class="card${c.lg?' lg':''}">
+    <div class="ico">${c.ico}</div>
+    <span class="tag">${c.ind}</span>
+    <h3>${c.t}</h3>
+    <p>${c.d}</p>
+    <div class="more"><ul>${c.m.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  </div>`).join('');
+
+/* ---------- LIVE DEMO (mock streaming, no network) ---------- */
+const promptEl=document.getElementById('prompt'),outEl=document.getElementById('out'),askBtn=document.getElementById('askBtn');
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{promptEl.value=b.dataset.preset;promptEl.focus()});
+function mockAnswer(p){
+  const q=p.toLowerCase();
+  if(q.includes('quantum')) return "Classical computers use bits — 0 or 1. Quantum computers use qubits, which can be 0, 1, or both at once (superposition). Linked together (entanglement), they explore many possibilities in parallel, making certain problems — like factoring huge numbers or simulating molecules — dramatically faster.";
+  if(q.includes('python')) return "def sort_list(items):\n    return sorted(items)\n\n# Or in-place:\n# items.sort()\n# Python's sorted() uses Timsort — O(n log n) worst case, stable.";
+  if(q.includes('ethic')||q.includes('risk')) return "Top risks: (1) Bias amplifying historical inequities, (2) Privacy erosion via mass data collection, (3) Misinformation from synthetic media, (4) Job disruption without retraining safety nets, (5) Concentration of power in a few model providers, (6) Misuse for surveillance or autonomous weapons. Mitigations: transparent audits, opt-in data, watermarking, and democratic governance.";
+  return "This is a standalone HTML demo — wire the Ask AI button to your preferred AI endpoint (OpenAI, Anthropic, Gemini) to enable real responses. Your prompt was: \""+p+"\".";
+}
+async function streamText(text){
+  outEl.textContent='';
+  for(const ch of text){
+    outEl.textContent+=ch;
+    await new Promise(r=>setTimeout(r,12));
+  }
+}
+askBtn.onclick=async()=>{
+  const p=promptEl.value.trim(); if(!p) return;
+  outEl.innerHTML='<span class="thinking"><span></span><span></span><span></span></span> Thinking…';
+  await new Promise(r=>setTimeout(r,650));
+  await streamText(mockAnswer(p));
+};
+
+/* ---------- LEARNING PATHS ---------- */
+const pathData={
+  beg:[
+    {t:'What is AI?',h:'Build a clear mental model.'},
+    {t:'Real-world use cases',h:'See AI in industries you care about.'},
+    {t:'Try AI tools',h:'ChatGPT, Claude, Gemini — hands-on.'},
+    {t:'Prompt engineering basics',h:'Write prompts that actually work.'},
+    {t:'AI ethics & safety',h:'Use AI responsibly.'},
+  ],
+  dev:[
+    {t:'Python & math fundamentals',h:'NumPy, linear algebra, probability.'},
+    {t:'ML with scikit-learn',h:'Classic algorithms, train/test discipline.'},
+    {t:'Deep learning with PyTorch',h:'Tensors, autograd, training loops.'},
+    {t:'LLM APIs & RAG systems',h:'Embeddings, vector DBs, retrieval.'},
+    {t:'Fine-tuning & deployment',h:'LoRA, evals, serving at scale.'},
+  ]
+};
+function renderPath(key,mountId,progId){
+  const mount=document.getElementById(mountId);
+  const prog=document.getElementById(progId);
+  const saved=JSON.parse(localStorage.getItem('aiu_'+key)||'[]');
+  mount.innerHTML=pathData[key].map((s,i)=>`
+    <div class="step${saved.includes(i)?' done':''}" data-i="${i}" title="${s.h}">
+      <span class="num">${i+1}</span>
+      <div><strong>${s.t}</strong><small>${s.h}</small></div>
+    </div>`).join('');
+  function refresh(){
+    const cur=JSON.parse(localStorage.getItem('aiu_'+key)||'[]');
+    prog.style.width=(cur.length/pathData[key].length*100)+'%';
+  }
+  refresh();
+  mount.querySelectorAll('.step').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i;
+    const cur=new Set(JSON.parse(localStorage.getItem('aiu_'+key)||'[]'));
+    cur.has(i)?cur.delete(i):cur.add(i);
+    localStorage.setItem('aiu_'+key,JSON.stringify([...cur]));
+    el.classList.toggle('done');refresh();
+  });
+}
+renderPath('beg','pathBeg','progBeg');
+renderPath('dev','pathDev','progDev');
+
+/* ---------- FAQ ---------- */
+const faqs=[
+  {tag:'nontech',q:'Will AI take my job?',a:'AI will reshape jobs more than eliminate them. Roles that combine human judgment with AI assistance are growing fastest. Investing in AI literacy is the best hedge.'},
+  {tag:'nontech',q:'Is AI always right?',a:'No. AI gives probabilistic best guesses and can confidently produce wrong answers — called "hallucinations." Always verify high-stakes outputs.'},
+  {tag:'nontech',q:'Do I need to learn coding to use AI?',a:'Not at all. Tools like ChatGPT, Claude, and Gemini work entirely through plain English. Learning prompt craft beats learning syntax for most people.'},
+  {tag:'tech',q:'What\'s the difference between AI, ML, and DL?',a:'AI is the broad goal of intelligent machines. Machine Learning is a subset that learns from data. Deep Learning is a subset of ML using multi-layer neural networks.'},
+  {tag:'tech',q:'How do transformers work?',a:'They use self-attention to weigh how much each token should "attend to" every other token in the sequence, stacking layers to build rich contextual representations.'},
+  {tag:'tech',q:'What is fine-tuning vs RAG?',a:'Fine-tuning updates model weights on new data — expensive and slow to update. RAG retrieves relevant docs at query time and injects them into the prompt — cheaper and always current.'},
+  {tag:'both',q:'Is AI safe to use?',a:'Generally yes for everyday tasks, but treat outputs as drafts: verify facts, never share sensitive personal data unless the provider guarantees privacy, and be skeptical of anything high-stakes.'},
+  {tag:'both',q:'Will AI become conscious?',a:'There is no scientific evidence current AI is conscious. Today\'s models are sophisticated pattern matchers — impressive, but fundamentally different from sentient beings.'},
+  {tag:'both',q:'How do I spot AI-generated content?',a:'Look for telltale phrasing, perfect grammar with shallow ideas, generic imagery, hands/eyes oddities in pictures, and reverse-image search. Provenance standards like C2PA are emerging.'},
+  {tag:'both',q:'What\'s the future of AI in 5 years?',a:'Expect AI agents that complete multi-step tasks autonomously, near-human voice interaction everywhere, dramatically cheaper inference, and tougher regulation around safety and copyright.'},
+];
+const faqList=document.getElementById('faqList');
+function renderFAQ(filter=''){
+  const f=filter.toLowerCase();
+  faqList.innerHTML=faqs.filter(x=>x.q.toLowerCase().includes(f)||x.a.toLowerCase().includes(f)).map(x=>{
+    const lab=x.tag==='tech'?'TECH':x.tag==='nontech'?'NON-TECH':'BOTH';
+    return `<div class="acc-item"><button class="acc-q"><span><span class="badge ${x.tag}">${lab}</span>${x.q}</span><span class="chev">▾</span></button><div class="acc-a"><p>${x.a}</p></div></div>`;
+  }).join('') || `<p class="muted">No questions match "${filter}".</p>`;
+  bindAcc(faqList);
+}
+renderFAQ();
+document.getElementById('faqSearch').oninput=e=>renderFAQ(e.target.value);
+
+/* ---------- NEWSLETTER ---------- */
+document.getElementById('newsForm').onsubmit=e=>{
+  e.preventDefault();
+  const btn=document.getElementById('newsBtn');
+  btn.textContent='Subscribed ✓';btn.disabled=true;
+};
+
+/* ---------- FOOTER ---------- */
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
